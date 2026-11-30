@@ -18,36 +18,57 @@
       <fieldset id="features">
         <legend>Choose your options</legend>
         <label class="feature">
-          <input type="checkbox" name="feature" value="auto-grid">
-          <span><strong>Auto Grid</strong><small>Race eight cars on validated layouts and four elsewhere.</small></span>
+          <input type="checkbox" name="feature" value="auto-grid" checked>
+          <span class="feature-copy"><strong>Auto Grid</strong><small>Use 8 cars on tested layouts and 4 on all others.</small></span>
         </label>
         <label class="feature">
-          <input type="checkbox" name="feature" value="garage-sorting">
-          <span><strong>Garage Sorting</strong><small>List manufacturers alphabetically in the garage and car collection.</small></span>
+          <input type="checkbox" name="feature" value="garage-sorting" checked>
+          <span class="feature-copy"><strong>Garage Sorting</strong><small>Sort manufacturer folders A–Z in your garage and collection.</small></span>
         </label>
+        <div class="feature dlc-option">
+          <label class="dlc-toggle">
+            <input type="checkbox" name="feature" value="dlc-colors" checked>
+            <span class="feature-copy"><strong>Official DLC Colors</strong><small>Exclusive paint colors at regular dealers. USA v2.00 patch available.</small></span>
+          </label>
+          <details class="feature-help">
+            <summary>Cars, colors, and origins</summary>
+            <ul>
+              <li>Ferrari Enzo Ferrari ’02 — Giallo Modena yellow (Amazon preorder)</li>
+              <li>Citroën GTbyCITROËN ’08 — Yellow (Best Buy preorder)</li>
+              <li>Lamborghini Countach LP400 ’74 — Arancio orange (GameCrazy preorder)</li>
+              <li>Nissan GT-R SpecV ’09 — Metallic blue (PlayStation Store launch bonus)</li>
+              <li>Bugatti Veyron 16.4 ’09 — Black M (GameStop preorder, US pack)</li>
+              <li>Mercedes-Benz SLR McLaren ’03 — Red (European PlayStation Store car pack, European patch pending)</li>
+            </ul>
+          </details>
+        </div>
         <div class="feature dealer-option">
           <label class="dealer-toggle">
             <input type="checkbox" id="rotating-dealers" checked>
-            <span><strong>Rotating Dealers</strong><small>Choose how many manufacturers are available each rotation.</small></span>
+            <span class="feature-copy"><strong>Rotating Dealers</strong><small>See more manufacturers in each rotation.</small></span>
           </label>
-          <select id="dealer-count" name="dealer-count" aria-label="Rotating Dealers count">
-            <option value="6" selected>6 dealers</option>
-            <option value="8">8 dealers</option>
-            <option value="10">10 dealers</option>
-            <option value="12">12 dealers</option>
-          </select>
+          <div class="dealer-count">
+            <select id="dealer-count" name="dealer-count" aria-label="Rotating Dealers count">
+              <option value="6">6 dealers</option>
+              <option value="8" selected>8 dealers</option>
+              <option value="10">10 dealers</option>
+              <option value="12">12 dealers</option>
+            </select>
+          </div>
         </div>
       </fieldset>
-      <label class="iso" for="iso">Original game ISO</label>
-      <input type="file" id="iso" accept=".iso" disabled>
-      <p class="privacy">Your ISO is processed on your device.</p>
+      <section class="iso-panel" aria-labelledby="iso-label">
+        <label class="iso" id="iso-label" for="iso">Original game ISO</label>
+        <p class="iso-help" id="iso-help">Use an unmodified Gran Turismo PSP .iso file. It stays on your device.</p>
+        <input type="file" id="iso" accept=".iso" aria-describedby="iso-help status" disabled>
+        <p id="status" role="status">Select a supported patch combination.</p>
+        <progress id="progress" aria-label="Patching progress" max="100" hidden></progress>
+      </section>
       <div class="actions">
         <button id="apply" type="submit" disabled>Apply patch</button>
         <button id="cancel" type="button" hidden>Cancel</button>
         <a id="download" hidden>Download patched ISO</a>
       </div>
-      <p id="status" role="status">Playable patches are pending.</p>
-      <progress id="progress" aria-label="Patching progress" max="100" hidden></progress>
     </form>
     <footer>
       <a href="https://github.com/rlcodi/gt-psp-qol">Project source</a>

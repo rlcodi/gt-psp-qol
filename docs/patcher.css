@@ -15,23 +15,113 @@ h1 { font-size: clamp(2.1rem, 7vw, 3.25rem); line-height: 1.04; margin: 0; lette
 h1 span { color: var(--gt-red); }
 form { background: #1b1d22; border: 1px solid #3d4048; border-radius: 14px; padding: clamp(16px, 4vw, 26px); }
 fieldset { margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
-legend, .iso { font-weight: 650; margin-bottom: 10px; }
+legend { font-weight: 650; margin-bottom: 6px; }
 .feature { display: flex; align-items: flex-start; gap: 12px; padding: 13px; margin-top: 8px; border: 1px solid #484b55; border-radius: 8px; cursor: pointer; }
 .feature:has(:checked) { border-color: var(--gt-blue); background: #202a40; }
 .dealer-option { align-items: center; flex-wrap: wrap; justify-content: space-between; }
-.dealer-toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
-select:disabled { opacity: .65; }
-select { background: #202a40; color: inherit; border: 1px solid #8498bd; border-radius: 6px; padding: 7px; font: inherit; }
+.dealer-toggle { flex: 1 1 230px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.dealer-count { position: relative; }
+.dealer-count::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.dealer-count:has(select:disabled) { opacity: .65; }
+.dealer-count select {
+  appearance: none;
+  background: #202a40;
+  color: inherit;
+  border: 1px solid #8498bd;
+  border-radius: 6px;
+  padding: 7px 12px;
+  padding-inline-end: 34px;
+  font: inherit;
+}
+@media (forced-colors: active) {
+  .dealer-count::after { display: none; }
+  .dealer-count select { appearance: auto; }
+}
 input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
-small { display: block; margin-top: 4px; line-height: 1.45; color: #c6c9d1; }
-.iso { display: block; }
-input[type="file"] { width: 100%; font: inherit; }
-.privacy, #status, footer { color: #b8bdc8; font-size: .9rem; line-height: 1.5; }
+.feature-copy { min-width: 0; }
+.feature-copy strong { display: block; font-weight: 650; }
+.feature-copy small {
+  display: block;
+  margin-top: 4px;
+  color: #c6c9d1;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.iso-panel {
+  padding: clamp(12px, 3vw, 18px);
+  border: 1px solid #484b55;
+  border-radius: 8px;
+  background: #15171c;
+}
+.iso { display: block; font-weight: 650; }
+.iso-help, #status, footer { color: #b8bdc8; font-size: .875rem; line-height: 1.5; }
+.iso-help { margin: 4px 0 14px; }
+input[type="file"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #565b67;
+  border-radius: 6px;
+  background: #1b1d22;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+}
+input[type="file"]::file-selector-button {
+  min-height: 44px;
+  margin-inline-end: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-inline-end: 1px solid #565b67;
+  background: #202a40;
+  color: #d5e3ff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+input[type="file"]:disabled { color: #b8bdc8; }
+input[type="file"]:disabled::file-selector-button {
+  background: #292c34;
+  color: #b8bdc8;
+  cursor: default;
+}
+.actions { margin-top: 16px; }
 .actions, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
 button { border: 0; border-radius: 7px; padding: 10px 16px; font: inherit; font-weight: 650; color: #0b1323; background: var(--gt-blue); cursor: pointer; }
 button:disabled { color: #c6c9d1; background: #393d47; cursor: default; }
 a { color: #a9c4ff; }
 :focus-visible { outline: 2px solid var(--gt-red); outline-offset: 4px; }
-#status { margin-bottom: 0; }
+#status { margin: 10px 0 0; }
 progress { width: 100%; margin-top: 10px; }
 footer { margin-top: 20px; }
+
+.dlc-option { display: block; cursor: default; }
+.dlc-toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.feature-help {
+  margin-inline-start: 30px;
+  margin-top: 4px;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.feature-help summary {
+  width: fit-content;
+  padding-block: 5px;
+  color: #a9c4ff;
+  cursor: pointer;
+}
+.feature-help ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+  color: #c6c9d1;
+}

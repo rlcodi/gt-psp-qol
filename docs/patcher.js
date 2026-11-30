@@ -36,8 +36,11 @@ function refresh() {
   cancel.hidden = !worker;
   progress.hidden = !worker;
   if (!worker) {
+    const pending = QOL_RELEASES.some(release => release.features === 'dlc-colors')
+      ? 'This combination is pending. Select only Official DLC Colors to patch a USA v2.00 ISO.'
+      : 'A playable patch for this selection is pending.';
     status.textContent = !key ? 'Choose at least one option.'
-      : !releases.length ? 'A playable patch for this selection is pending.'
+      : !releases.length ? pending
         : iso.files.length ? 'Ready to check your ISO.' : 'Choose an unmodified ISO.';
   }
 }
