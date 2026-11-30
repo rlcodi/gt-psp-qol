@@ -1,0 +1,62 @@
+//---------------------------------------------------------------------------------------
+// Board8Root.ad
+//
+// The project's only root, never opened: it holds QuickBoardItem8, the stock board row (race Template's
+// QuickBoardItem) at 18 px, so eight rows fill the board's 144 px. The name takes one line and the time cell one
+// text: the winner's time, everyone else's gap. Template::boardRow hands it to the starting grid and results boards
+// for lists of more than four.
+//---------------------------------------------------------------------------------------
+
+module Board8Root
+{
+    module QuickBoardItem8
+    {
+        method initializeForArcade(context, position, cp)
+        {
+            var is_target = nil == cp ? false : cp.isTargetLocal();
+            self.Position.TextFace.text = position;
+            self.Position.ColorFaceMe.visible = is_target;
+            self.Position.ColorFace.visible = !is_target;
+            self.Car.ColorFace0.visible = position % 2 == 0;
+            self.Car.ColorFace1.visible = position % 2 != 0;
+            self.Car.ImageFace.image_path = cp != nil ? "car/thumbnail/%s.%02d".format(cp.getCarLabel(), cp.color) : "";
+            if (cp != nil) self.Car.ImageFace.doInitialize(context);
+            self.Car.VBox.TextFace1.text = cp != nil ? main::gtengine::MSpecDB::getCarShortName(cp.getCarCode()) : "";
+            self.Time.ColorFace0.visible = position % 2 == 0;
+            self.Time.ColorFace1.visible = position % 2 != 0;
+        }
+
+        method initializeForBeforeArcade(context, position, cp)
+        {
+            initializeForArcade(context, position, cp);
+            self.Time.visible = false;
+        }
+
+        method initializeForTimeResult(context, position, cp, total_time, fastest_lap_diff)
+        {
+            initializeForArcade(context, position, cp);
+            var gap = position != 1 && fastest_lap_diff != "--.---" && fastest_lap_diff != "";
+            self.Time.VBox.TextFace.visible = !gap;
+            self.Time.VBox.TextFaceDiff.visible = gap;
+            if (gap)
+                self.Time.VBox.TextFaceDiff.text = "+ %s".format(fastest_lap_diff);
+            else
+                self.Time.VBox.TextFace.text = total_time != "" ? total_time : context.translate(RaceProject::Template, "QuickMenu", "NO_TARGET_TIME");
+        }
+
+        method initializeForAfterArcade(context, position, cp, total_time, fastest_lap_diff)
+        {
+            initializeForTimeResult(context, position, cp, total_time, fastest_lap_diff);
+        }
+
+        method initializeForScoreResult(context, position, cp, total_score)
+        {
+            initializeForArcade(context, position, cp);
+            self.Time.VBox.TextFace.text = total_score;
+            self.Time.VBox.TextFaceDiff.visible = false;
+            self.Position.ColorFace.visible = false;
+            self.Position.ColorFaceMe.visible = false;
+            self.Position.TextFace.visible = false;
+        }
+    }
+}

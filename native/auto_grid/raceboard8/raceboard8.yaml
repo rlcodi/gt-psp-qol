@@ -1,0 +1,18 @@
+project_name: RaceBoard8Project
+project_folder: ..
+
+base_include_folder: ../../../../
+
+output_name: raceboard8
+
+version: 12
+
+# What a race of more than four cars needs and a 4-car race never touches: the 18 px board row (Board8Root,
+# its .mproject written by scripts/build_race_board_layout.py) and the HUD position label for 5th..8th. The race
+# project loads it through gSequenceCondition.loadProject only for a list or a race of more than four cars, which
+# happens on 52 MiB alone, and unloads it with its other session projects in race.ad onUnload. On 24 MiB it is
+# never loaded, so the starting grid and its Car Options popup do not pay for it.
+files_to_compile:
+  - name: raceboard8.ad
+    is_main: true
+  - name: Board8Root.ad

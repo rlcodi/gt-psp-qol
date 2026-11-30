@@ -1,0 +1,90 @@
+--- a/src/projects/gt5m/race/OnboardMeterRoot.ad
++++ b/src/projects/gt5m/race/OnboardMeterRoot.ad
+@@ -12,6 +12,7 @@
+ 
+ module OnboardMeterRoot
+ {
++    static sPosition8 = false;
+     static sMAP_Race_path = "piece_gt5/mcourse_map_race/";
+     static sMAP_License_path = "piece_gt5m/license_course_map_menu/";
+ 
+@@ -343,6 +344,16 @@
+         UserName.visible = false;
+         UserName::JackCircle.visible = false;
+ 
++        // The native position digit has glyphs for 1st..4th only, so with more than four cars the raceboard8 project
++        // (loaded for the session, see Template::boardRow) puts the 5th..8th digit in the box, in the replay too
++        // (1.1 left the replay's box empty from 5th on).
++        if (main::ORG.getEntryMaxAtCurrentRace() > 4)
++        {
++            gSequenceCondition.loadProject(context, "raceboard8");
++            RaceBoard8Project::Position::attach(context, OnboardMeterRoot);
++            sPosition8 = true;
++        }
++
+         Footer::ScalarInterpolator.reverse = false;
+         Footer::ScalarInterpolator.reset();
+         Gear::ScalarInterpolator.reverse = false;
+@@ -351,6 +362,11 @@
+ 
+     method onFinalize(context)
+     {
++        if (sPosition8)
++        {
++            RaceBoard8Project::Position::detach(context);
++            sPosition8 = false;
++        }
+         RaceDisplayFace.end();
+ 
+         RenderControl.end(main::ORG);
+--- a/src/projects/gt5m/race/Template.ad
++++ b/src/projects/gt5m/race/Template.ad
+@@ -15,6 +15,17 @@
+     function simulation_name(context, physics_pro)
+     {
+         return context.translate(Template, "QuickMenu", physics_pro > 0 ? "SIMULATION_PRO" : "SIMULATION_STANDARD");
++    }
++
++    // A board row for lists of more than four cars: QuickBoardItem at 18 px, so eight rows fill the board's 144 px.
++    // It lives in the raceboard8 project, loaded here on first use and unloaded with the race session's other
++    // projects; only a race of more than four cars (52 MiB) ever asks, so 24 MiB never loads it.
++    function boardRow(context, count)
++    {
++        if (count <= 4)
++            return Template::QuickBoardItem;
++        gSequenceCondition.loadProject(context, "raceboard8");
++        return RaceBoard8Project::Board8Root::QuickBoardItem8;
+     }
+ 
+     module QuickBoardItem
+--- a/src/projects/gt5m/race/ResultRoot.ad
++++ b/src/projects/gt5m/race/ResultRoot.ad
+@@ -154,7 +154,7 @@
+             if (entry_list != nil)
+             {
+                 listbox.setItemCount(entry_list.size);
+-                listbox.setItemTemplate(context, Template::QuickBoardItem);
++                listbox.setItemTemplate(context, Template::boardRow(context, entry_list.size));
+ 
+                 for (var i = 0; i < entry_list.size; ++i)
+                 {
+--- a/src/projects/gt5m/race/QuickArcadeRootImpl.ad
++++ b/src/projects/gt5m/race/QuickArcadeRootImpl.ad
+@@ -278,7 +278,7 @@
+             var rp = main::RaceOperator.race_parameter;
+             var list = main::RaceOperator.getAccountFixedCarParameterList();
+             listbox.setItemCount(list.size);
+-            listbox.setItemTemplate(context, Template::QuickBoardItem);
++            listbox.setItemTemplate(context, Template::boardRow(context, list.size));
+ 
+             for (var i = 0; i < list.size; ++i)
+             {
+@@ -301,7 +301,7 @@
+             if (entry_list != nil)
+             {
+                 listbox.setItemCount(entry_list.size);
+-                listbox.setItemTemplate(context, Template::QuickBoardItem);
++                listbox.setItemTemplate(context, Template::boardRow(context, entry_list.size));
+ 
+                 for (var i = 0; i < entry_list.size; ++i)
+                 {

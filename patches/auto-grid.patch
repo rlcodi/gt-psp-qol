@@ -9,9 +9,9 @@
 +        if (course_label == nil || course_label == "assisi_ps2" || course_label == "r_assisi_ps2")
 +            return 4;
 +
-+        // Filled at staging time with layouts benchmarked on the target PSP.
-+        var validated_courses = [/* QOL_VALIDATED_COURSES */];
-+        if (validated_courses.indexOf(course_label) < 0)
++        // A test build can restrict the layouts that use the Career grid rule.
++        var test_courses = /* QOL_VALIDATED_COURSES */ nil;
++        if (test_courses != nil && test_courses.indexOf(course_label) < 0)
 +            return 4;
 +
 +        var boot_grid = main::AppOpt["race_grid"];

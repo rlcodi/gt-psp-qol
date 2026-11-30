@@ -1,0 +1,89 @@
+//---------------------------------------------------------------------------------------
+// raceboard8.ad
+//
+// The parts of an 8-car race that a 4-car race never uses, as their own project (raceboard8.yaml says when it is
+// loaded). The race project reaches in only through Template::boardRow (the row template) and OnboardMeterRoot
+// (Position::attach / detach).
+//---------------------------------------------------------------------------------------
+
+module RaceBoard8Project
+{
+    // The native position digit draws from RacePositionFont.png, whose strip has glyphs for 1st..4th only, so from
+    // 5th on the HUD box stays empty. For 5..8 a picture of that digit in the strip's style
+    // (piece_gt5m/race_position/pos<N>.img, scripts/build_race_position_glyphs.py) covers the box where the native
+    // digit stands; 1..4 keep the native glyph. 1.1 used a copy of the user name label here, a different font
+    // (feedback 15.11). In a race and in its replay alike: the place shown is the target car's, as the native digit's.
+    module Position
+    {
+        static sRoot = nil;
+        static sDigit = nil;
+        static sShown = 0;
+        static sWatcher = nil;
+        static sTick = 0;
+
+        // root is the OnboardMeterRoot page. The digit is a copy of the box's own background ImageFace, so it sits in
+        // the box's composite (and follows the Race settings HUD scale) and streams its picture from disk, uncached.
+        function attach(context, root)
+        {
+            if (sDigit != nil) return;
+            var digit = root["Position"]["PositionBase"].doCopy();
+            root["Position"].appendChild(context, digit);
+            // PosShape's own rectangle, where the native digit is drawn.
+            digit.x = 17; digit.y = 13; digit.w = 23; digit.h = 27;
+            digit.opacity = 1.0;
+            digit.cache = false; digit.from_disk = true; digit.block = false;
+            digit.visible = false;
+            sRoot = root;
+            sDigit = digit;
+            sShown = 0;
+            sTick = 0;
+            sWatcher = main::WatcherUtil::Create(context, tick);
+        }
+
+        function detach(context)
+        {
+            if (sWatcher != nil)
+            {
+                main::WatcherUtil::Delete(sWatcher);
+                sWatcher = nil;
+            }
+            if (sDigit != nil)
+            {
+                sRoot["Position"].removeChild(context, sDigit);
+                sDigit = nil;
+            }
+            sRoot = nil;
+        }
+
+        function tick(context)
+        {
+            sTick++;
+            if (sTick < 10 || sDigit == nil) return;
+            sTick = 0;
+            // The race's own player slot: Career::pending_player_slot is career-only and stale or nil in arcade, which
+            // left the box empty for an arcade player in 5th..8th (06.10).
+            var me = main::RaceOperator.getTargetSlot(0);
+            main::ORG.fetchRaceDisplay();
+            var order = main::ORG.getCarOrderList();
+            var rank = 0;
+            for (var i = 0; me != nil && order != nil && i < order.size; i++)
+                if (order[i] == me) rank = i + 1;
+            if (rank > 8) rank = 0;
+            if (rank > 4 && rank != sShown)
+            {
+                sDigit.image_path = "piece_gt5m/race_position/pos%d.img".format(rank);
+                sDigit.doInitialize(context);
+            }
+            sShown = rank > 4 ? rank : 0;
+            sDigit.visible = rank > 4;
+        }
+    }
+
+    function onLoad(update_context)
+    {
+    }
+
+    function onUnload(update_context)
+    {
+    }
+}

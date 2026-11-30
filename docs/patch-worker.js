@@ -1,7 +1,7 @@
 /* global QOL_RELEASES, BinFile, HashCalculator, VCDIFF */
 'use strict';
 
-importScripts('releases.js', 'vendor/rompatcher/BinFile.js',
+importScripts('releases.js?v=auto-grid', 'vendor/rompatcher/BinFile.js',
   'vendor/rompatcher/HashCalculator.js', 'vendor/rompatcher/RomPatcher.format.vcdiff.js');
 
 const chunkSize = 4 * 1024 * 1024;

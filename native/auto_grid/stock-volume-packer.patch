@@ -1,0 +1,121 @@
+diff --git a/GTPSPVolTools/Packing/VolumeBuilder.cs b/GTPSPVolTools/Packing/VolumeBuilder.cs
+index 8b3b070..ac5f443 100644
+--- a/GTPSPVolTools/Packing/VolumeBuilder.cs
++++ b/GTPSPVolTools/Packing/VolumeBuilder.cs
+@@ -16,6 +16,7 @@ using Syroot.BinaryData;
+ using Syroot.BinaryData.Core;
+ using Syroot.BinaryData.Memory;
+ using System.Diagnostics;
++using System.Text.RegularExpressions;
+ 
+ using PDTools.Utils;
+ 
+@@ -30,6 +31,41 @@ public class VolumeBuilder
+ 
+     public string InputFolder { get; set; }
+ 
++    private readonly Dictionary<string, (uint Offset, bool Compressed, uint Packed, uint Size)> stockEntries = new();
++    private readonly HashSet<string> changedFiles = new();
++    private int stockDataOffset;
++    private uint stockDate;
++
++    private void SeedStockData(Stream output)
++    {
++        string stockVolume = Environment.GetEnvironmentVariable("GTQOL_STOCK_VOLUME");
++        if (stockVolume == null)
++            return;
++
++        foreach (string line in File.ReadLines(Environment.GetEnvironmentVariable("GTQOL_STOCK_ENTRIES")))
++        {
++            var entry = Regex.Match(line, @"^(.+) \([^)]*\) \| Type: File \| Offset: ([\dA-F]+) \| Compressed: (True|False) \| ZSize: ([\dA-F]+) \| Size: ([\dA-F]+)$");
++            if (!entry.Success)
++                continue;
++            stockEntries.Add(entry.Groups[1].Value,
++                (Convert.ToUInt32(entry.Groups[2].Value, 16), bool.Parse(entry.Groups[3].Value),
++                 Convert.ToUInt32(entry.Groups[4].Value, 16), Convert.ToUInt32(entry.Groups[5].Value, 16)));
++        }
++        changedFiles.UnionWith(File.ReadLines(Environment.GetEnvironmentVariable("GTQOL_CHANGED_FILES")));
++        using var input = File.OpenRead(stockVolume);
++        Span<byte> header = stackalloc byte[36];
++        input.ReadExactly(header);
++        if (BinaryPrimitives.ReadUInt32LittleEndian(header) != Volume.VolumeMagic || stockEntries.Count == 0)
++            throw new InvalidDataException("Invalid stock volume or missing retail entries");
++        VolumeCrypto.DecryptHeaderPart(header[4..], header[4..], 32);
++        stockDate = BinaryPrimitives.ReadUInt32LittleEndian(header[8..]);
++        stockDataOffset = checked((1 + BinaryPrimitives.ReadInt32LittleEndian(header[16..]) +
++            BinaryPrimitives.ReadInt32LittleEndian(header[20..])) * DATA_SECTOR_SIZE);
++        input.Position = stockDataOffset;
++        input.CopyTo(output);
++        output.Align(BLOCK_SIZE, grow: true);
++    }
++
+     private VolumeEntry RootDir { get; set; }
+ 
+     /// <summary>
+@@ -113,6 +149,7 @@ public class VolumeBuilder
+         catch (Exception e)
+         {
+             Console.WriteLine($"An error occured while building volume: {e}");
++            throw;
+         }
+         finally
+         {
+@@ -160,7 +197,7 @@ public class VolumeBuilder
+ 
+         // Write volume header, append toc writen above to it
+         BitStream headerStream = new BitStream(endian: BitStreamSignificantBitOrder.MSB);
+-        uint serial = (uint)(DateTime.UtcNow - new DateTime(2001, 1, 1)).TotalSeconds;
++        uint serial = stockDataOffset != 0 ? stockDate : (uint)(DateTime.UtcNow - new DateTime(2001, 1, 1)).TotalSeconds;
+         headerStream.WriteUInt32(Volume.VolumeMagic);
+         headerStream.WriteUInt32(0xDEADBEEF);
+         headerStream.WriteUInt32(serial);
+@@ -171,6 +208,8 @@ public class VolumeBuilder
+         headerStream.Position = baseTocPos;
+         headerStream.WriteByteData(tocStream.GetBuffer());
+         headerStream.Align(DATA_SECTOR_SIZE);
++        if (stockDataOffset > headerStream.Position)
++            headerStream.WriteByteData(new byte[stockDataOffset - headerStream.Position]);
+         int fileDataOffset = headerStream.Position;
+ 
+         long totalDataSize = new FileInfo("gtfiles.temp").Length;
+@@ -182,7 +221,7 @@ public class VolumeBuilder
+         headerStream.WriteUInt32((uint)tocStream.Length); // ToC Length
+         headerStream.WriteUInt32(totalDataSizeAligned / DATA_CHUNK_SIZE_FOR_INSTALL); // Chunked data size for install
+ 
+-        return headerStream.GetBuffer();
++        return headerStream.GetBuffer()[..fileDataOffset];
+     }
+ 
+     /// <summary>
+@@ -300,6 +339,7 @@ public class VolumeBuilder
+     private void WriteFiles()
+     {
+         using var fs = new FileStream("gtfiles.temp", FileMode.Create);
++        SeedStockData(fs);
+         using var bs = new BinaryStream(fs);
+ 
+         int i = 1;
+@@ -328,13 +368,22 @@ public class VolumeBuilder
+             else if (entry.Type == VolumeEntry.EntryType.File)
+             {
+                 string filePath = string.IsNullOrEmpty(path) ? entry.Name : $"{path}/{entry.Name}";
++                if (!changedFiles.Contains(filePath) && stockEntries.TryGetValue(filePath, out var stock))
++                {
++                    if (entry.UncompressedSize != stock.Size)
++                        throw new InvalidDataException("Unlisted change: " + filePath);
++                    entry.FileOffset = stock.Offset;
++                    entry.Compressed = stock.Compressed;
++                    entry.CompressedSize = stock.Packed;
++                    continue;
++                }
+                 entry.FileOffset = (uint)fileWriter.Position;
+ 
+ #if TEST_MULTIPLE_INDICES_PAGES
+                 if (!File.Exists(Path.Combine(InputFolder, filePath)))
+                     continue;
+ #endif
+-                using var file = File.Open(Path.Combine(InputFolder, filePath), FileMode.Open);
++                using var file = File.OpenRead(Path.Combine(InputFolder, filePath));
+                 long fileSize = file.Length;
+                 if (fileSize > int.MaxValue) // int to be safe rather than uint
+                     throw new Exception($"File '{filePath}' is too large to write in the volume. ({fileSize} bytes)");

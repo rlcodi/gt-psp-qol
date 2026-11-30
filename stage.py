@@ -12,7 +12,7 @@ OPENADHOC_REV = "212cac08c01b4832234a120abcb47b4e693870d1"
 PATCHES = Path(__file__).resolve().parent / "patches"
 ARCADE = Path("src/projects/gt5m/arcade")
 DEALER_DEFAULT = "/* QOL_DEALER_COUNT */ 6"
-GRID_MARKER = "/* QOL_VALIDATED_COURSES */"
+GRID_DEFAULT = "/* QOL_VALIDATED_COURSES */ nil"
 
 
 def main():
@@ -25,7 +25,8 @@ def main():
                          help="alias for --dealer-count 6")
     parser.add_argument("--auto-grid", action="store_true")
     parser.add_argument("--garage-sorting", action="store_true")
-    parser.add_argument("--validated-course", action="append", default=[], metavar="LABEL")
+    parser.add_argument("--validated-course", action="append", default=[], metavar="LABEL",
+                        help="restrict eight cars to these layouts for a test build")
     args = parser.parse_args()
 
     features = [
@@ -34,6 +35,8 @@ def main():
             (args.garage_sorting, "garage-sorting"),
         ) if enabled
     ]
+    if args.auto_grid:
+        features.extend(("auto-grid-boot", "auto-grid-display"))
     if not features:
         parser.error("select --dealer-count, --auto-grid, or --garage-sorting")
     courses = sorted(set(args.validated_course))
@@ -76,12 +79,14 @@ def main():
                     source.replace(DEALER_DEFAULT, str(args.dealer_count)), encoding="utf-8",
                 )
             if args.auto_grid:
+                board = PATCHES.parent / "native/auto_grid/raceboard8"
+                shutil.copytree(board, tree / "src/projects/gt5m/raceboard8")
                 top_root = tree / ARCADE / "TopRoot.ad"
                 source = top_root.read_text(encoding="utf-8")
-                if source.count(GRID_MARKER) != 1:
+                if source.count(GRID_DEFAULT) != 1:
                     raise ValueError("the Auto Grid course marker is missing or repeated")
-                labels = ", ".join(json.dumps(label) for label in courses)
-                top_root.write_text(source.replace(GRID_MARKER, labels), encoding="utf-8")
+                restriction = json.dumps(courses) if courses else "nil"
+                top_root.write_text(source.replace(GRID_DEFAULT, restriction), encoding="utf-8")
             output.mkdir()
             try:
                 for child in tree.iterdir():
@@ -92,7 +97,7 @@ def main():
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"staging failed: {error}\n")
 
-    staged = [f"dealers-{args.dealer_count}" if name == "six-dealers" else name for name in features]
+    staged = [f"dealers-{args.dealer_count}" if name == "six-dealers" else name for name in features if name not in {"auto-grid-boot", "auto-grid-display"}]
     print(f"Staged {', '.join(staged)} in {output}")
 
 

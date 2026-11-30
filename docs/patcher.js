@@ -5,6 +5,7 @@ const features = document.querySelector('#features');
 const rotatingDealers = document.querySelector('#rotating-dealers');
 const dealerCount = document.querySelector('#dealer-count');
 const iso = document.querySelector('#iso');
+const filename = document.querySelector('#iso-filename');
 const apply = document.querySelector('#apply');
 const cancel = document.querySelector('#cancel');
 const status = document.querySelector('#status');
@@ -27,20 +28,19 @@ function clearDownload() {
 }
 
 function refresh() {
+  filename.title = iso.files[0]?.name ?? '';
+  filename.textContent = filename.title || 'No file chosen';
   const key = selectedKey();
   const releases = QOL_RELEASES.filter(release => release.features === key);
   features.disabled = Boolean(worker);
   dealerCount.disabled = !rotatingDealers.checked;
-  iso.disabled = Boolean(worker) || !releases.length;
-  apply.disabled = iso.disabled || !iso.files.length;
+  iso.disabled = Boolean(worker);
+  apply.disabled = Boolean(downloadUrl) || iso.disabled || !releases.length || !iso.files.length;
   cancel.hidden = !worker;
   progress.hidden = !worker;
   if (!worker) {
-    const pending = QOL_RELEASES.some(release => release.features === 'dlc-colors')
-      ? 'This combination is pending. Select only Official DLC Colors to patch a USA v2.00 ISO.'
-      : 'A playable patch for this selection is pending.';
     status.textContent = !key ? 'Choose at least one option.'
-      : !releases.length ? pending
+      : !releases.length ? 'A patch is unavailable for this selection.'
         : iso.files.length ? 'Ready to check your ISO.' : 'Choose an unmodified ISO.';
   }
 }
@@ -63,7 +63,7 @@ form.addEventListener('submit', event => {
   const key = selectedKey();
   clearDownload();
   try {
-    worker = new Worker('patch-worker.js');
+    worker = new Worker('patch-worker.js?v=auto-grid');
   } catch {
     status.textContent = 'The patcher could not start. Open it from a web server.';
     return;

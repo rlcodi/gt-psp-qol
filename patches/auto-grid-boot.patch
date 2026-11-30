@@ -1,0 +1,62 @@
+--- a/src/scripts/gt5m/bootstrap_phase2.ad
++++ b/src/scripts/gt5m/bootstrap_phase2.ad
+@@ -45,6 +45,46 @@
+     sound_module.clearStatic();
+ }
+ 
++static BIG_GRID = 8;
++static BIG_GRID_HEAP = 12 * 1024 * 1024;
++
++// The memory a race of BIG_GRID cars needs. Whether the engine can take that many is a separate question: the
++// controls PRX (native/gtcareer_controls/grid_patch.h) resizes it for eight, and CareerRoot.fullGrid checks that it
++// did before a race asks for more than four. A larger nb_vehicle with an unpatched engine only reserves memory.
++// The heap alone is not enough: the PRX patches the engine at its module_start, all or nothing, and answers in
++// /<device>/PSP/PLUGINS/GTPSPQoL/grid.ini (grid=8 only after a complete patch). A missing module, a failed
++// patch or an unreadable device keeps four cars. The answer is reset to grid=0 once read, so it cannot outlive the
++// boot that wrote it.
++function gridPatched()
++{
++    var patched = false;
++    foreach (var device in ["ms0", "ef0"])
++    {
++        var path = "/" + device + "/PSP/PLUGINS/GTPSPQoL/grid.ini";
++        try
++        {
++            var file = main::pdistd::ReadFile(path);
++            if (file != nil && file["result"] == 0 && file["buffer"] != nil)
++            {
++                var answer = file["buffer"].toString() == "grid=8\n";
++                if (answer) patched = true;
++                // Consume the report after each boot.
++                main::pdistd::WriteFile(path, ByteData("grid=0\n"));
++            }
++        }
++        catch (e) { }
++    }
++    return patched;
++}
++
++function raceGridSize()
++{
++    var biggest = 0;
++    try { biggest = main::pdistd::GetHeapAllocateMax().toInt(); } catch (e) { biggest = 0; }
++    var patched = gridPatched();
++    return biggest > BIG_GRID_HEAP && patched ? BIG_GRID : 4;
++}
++
+ function initMemoryAssignment()
+ {
+     var crs_size = 0x1A80;
+@@ -53,8 +93,10 @@
+ 
+     var standard = main::RaceOperator.getMemoryAssign_Standard();
+ 
+-    standard.nb_vehicle = 4;
+-    standard.set_size = (crs_size + ((150 + 256) * 4)) * 1024;
++    var grid = raceGridSize();
++    standard.nb_vehicle = grid;
++    main::AppOpt.defineStatic("race_grid", grid.toString());
++    standard.set_size = (crs_size + ((150 + 256) * grid)) * 1024;
+     standard.car_size = 0;
+     standard.car_option_size = 0;
+     standard.driver_size = 0;

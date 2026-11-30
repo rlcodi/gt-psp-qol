@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Choose quality-of-life options for a stock Gran Turismo PSP ISO.">
   <title>GT-PSP-QoL</title>
-  <link rel="stylesheet" href="patcher.css">
-  <script defer src="releases.js"></script>
-  <script defer src="patcher.js"></script>
+  <link rel="stylesheet" href="patcher.css?v=c592255a7108">
+  <script defer src="releases.js?v=auto-grid"></script>
+  <script defer src="patcher.js?v=5566156d07a9"></script>
 </head>
 <body>
   <main>
@@ -19,7 +19,11 @@
         <legend>Choose your options</legend>
         <label class="feature">
           <input type="checkbox" name="feature" value="auto-grid" checked>
-          <span class="feature-copy"><strong>Auto Grid</strong><small>Use 8 cars on tested layouts and 4 on all others.</small></span>
+          <span class="feature-copy">
+            <strong>Auto Grid</strong>
+            <small>Uses Career’s grid rules in Arcade Single Race.</small>
+            <small class="feature-warning">Eight cars require high memory on a PSP-2000 or later. PSP-1000 and low-memory setups use four.</small>
+          </span>
         </label>
         <label class="feature">
           <input type="checkbox" name="feature" value="garage-sorting" checked>
@@ -37,8 +41,8 @@
               <li>Citroën GTbyCITROËN ’08 — Yellow (Best Buy preorder)</li>
               <li>Lamborghini Countach LP400 ’74 — Arancio orange (GameCrazy preorder)</li>
               <li>Nissan GT-R SpecV ’09 — Metallic blue (PlayStation Store launch bonus)</li>
+              <li>Chevrolet Corvette ZR1 ’09 — White (limited-edition PSP hardware bundle)</li>
               <li>Bugatti Veyron 16.4 ’09 — Black M (GameStop preorder, US pack)</li>
-              <li>Mercedes-Benz SLR McLaren ’03 — Red (European PlayStation Store car pack, European patch pending)</li>
             </ul>
           </details>
         </div>
@@ -59,15 +63,19 @@
       </fieldset>
       <section class="iso-panel" aria-labelledby="iso-label">
         <label class="iso" id="iso-label" for="iso">Original game ISO</label>
-        <p class="iso-help" id="iso-help">Use an unmodified Gran Turismo PSP .iso file. It stays on your device.</p>
-        <input type="file" id="iso" accept=".iso" aria-describedby="iso-help status" disabled>
-        <p id="status" role="status">Select a supported patch combination.</p>
+        <p class="iso-help" id="iso-help">Only Gran Turismo PSP USA v2.00 has been tested (ISO CRC32 <code>1EADB6B4</code>). Use an unmodified ISO. It stays on your device.</p>
+        <div class="file-picker">
+          <input type="file" id="iso" accept=".iso" aria-describedby="iso-help status">
+          <span class="file-picker-button" aria-hidden="true">Choose File</span>
+          <span id="iso-filename" class="file-picker-name" aria-hidden="true">No file chosen</span>
+        </div>
+        <p id="status" role="status">Choose an unmodified USA v2.00 ISO.</p>
         <progress id="progress" aria-label="Patching progress" max="100" hidden></progress>
       </section>
       <div class="actions">
         <button id="apply" type="submit" disabled>Apply patch</button>
         <button id="cancel" type="button" hidden>Cancel</button>
-        <a id="download" hidden>Download patched ISO</a>
+        <a id="download" hidden>Download Patched ISO</a>
       </div>
     </form>
     <footer>
