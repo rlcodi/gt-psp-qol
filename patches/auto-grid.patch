@@ -1,0 +1,65 @@
+--- a/src/projects/gt5m/arcade/TopRoot.ad
++++ b/src/projects/gt5m/arcade/TopRoot.ad
+@@ -12,6 +12,31 @@
+ 
+ module ROOT
+ {
++    function autoGridSize(course_label, car_code)
++    {
++        if (course_label == nil || course_label == "assisi_ps2" || course_label == "r_assisi_ps2")
++            return 4;
++
++        // Filled at staging time with layouts benchmarked on the target PSP.
++        var validated_courses = [/* QOL_VALIDATED_COURSES */];
++        if (validated_courses.indexOf(course_label) < 0)
++            return 4;
++
++        var boot_grid = main::AppOpt["race_grid"];
++        if (boot_grid == nil || boot_grid.toInt() < 8)
++            return 4;
++
++        // The retail engine refuses the fifth slot without extended grid support.
++        main::RaceOperator.clear();
++        var slot = -1;
++        for (var i = 0; i < 5; i++)
++            slot = main::RaceOperator.makeReservation(main::gtengine::MCarParameter(car_code), false,
++                                                     main::gtengine::MCarDriverParameter(main::gtengine::DriverType::GROVE));
++        main::RaceOperator.clear();
++        return slot != nil && slot >= 4 ? 8 : 4;
++    }
++
++
+     PROJECT.load("/scripts/gt5m/util/ArcadeDifficultyUtil");
+ 
+     static sLastFocused;
+@@ -175,6 +200,7 @@
+ 
+ 
+                 var gp = nil;
++                var grid_size = 4;
+                 if (game_mode == main::gtengine::GameMode::SINGLE_RACE)
+                 {
+                     var course_code = course;
+@@ -189,7 +215,8 @@
+                     var ai_skill = ArcadeDifficultyUtil::getAISkillByDifficulty(game_context().race_difficulty);
+                     var boost_lv = ArcadeDifficultyUtil::getBoostLvByDifficulty(game_context().race_difficulty);
+ 
+-                    gp = main::GamePlan::createSingleRace(course, 4, option.arcade_laps,
++                    grid_size = autoGridSize(course_label, car.getCarCode());
++                    gp = main::GamePlan::createSingleRace(course, grid_size, option.arcade_laps,
+                                                           ai_skill,
+                                                           0,
+                                                           boost_lv,
+@@ -231,6 +258,12 @@
+                 main::ORG.setDrivingLineDispFlag(0, game_context().driving_line);
+ 
+                 gp.execute(context, 0, [cp], [dp]);
++                if (grid_size > 4)
++                {
++                    var rp = main::RaceOperator.race_parameter;
++                    rp.entry_max = grid_size;
++                    main::RaceOperator.race_parameter = rp;
++                }
+             }
+ 
+             return EVENTRESULT_FILTER;

@@ -1,0 +1,66 @@
+--- a/src/projects/gt5m/arcade/CarRoot.ad
++++ b/src/projects/gt5m/arcade/CarRoot.ad
+@@ -47,6 +47,27 @@
+         static PS = 3;
+     }
+ 
++    function makerNameBefore(a, b)
++    {
++        return a[0] == b[0] ? a[1] < b[1] : a[0] < b[0];
++    }
++
++    method sortedMakers(context)
++    {
++        var entries = [];
++        foreach (var maker in ROOT.sMakerList.array)
++        {
++            var name = context.translate(ROOT, "TunerName", maker);
++            entries.push(["%{name}", maker]);
++        }
++
++        entries.sort(makerNameBefore);
++        var makers = [];
++        foreach (var entry in entries)
++            makers.push(entry[1]);
++        return makers;
++    }
++
+     class Manager
+     {
+         attribute order_list = nil;
+@@ -56,7 +77,7 @@
+         attribute enable_sort = nil;
+         attribute need_update_final_list = nil;
+ 
+-        method set_view_mode(view_mode, arg)
++        method set_view_mode(context, view_mode, arg)
+         {
+             self.view_mode = view_mode;
+             self.order_list = [];
+@@ -175,7 +196,7 @@
+                             if (ROOT.sCarTypeCountEachMaker == nil)
+                                 ROOT.sCarTypeCountEachMaker = game_garage().getMyCarTypeCountEachMaker();
+ 
+-                            var maker_list = ROOT.sMakerList.array;
++                            var maker_list = ROOT.sortedMakers(context);
+                             MakerUtil::excludeNonDisplayMaker(maker_list);
+ 
+                             self.final_list = maker_list;
+@@ -187,7 +208,7 @@
+                             if (ROOT.sCarCountEachMaker == nil)
+                                 ROOT.sCarCountEachMaker = game_garage().getMyCarCountEachMaker();
+ 
+-                            var maker_list = ROOT.sMakerList.array;
++                            var maker_list = ROOT.sortedMakers(context);
+                             MakerUtil::excludeNonDisplayMaker(maker_list);
+ 
+                             foreach (var maker in maker_list)
+@@ -1568,7 +1589,7 @@
+         {
+             var item = self.item_set[self.index];
+ 
+-            ROOT.sManager.set_view_mode(item.view_mode_, ROOT.sCurrentViewModeArg);
++            ROOT.sManager.set_view_mode(context, item.view_mode_, ROOT.sCurrentViewModeArg);
+             ROOT.sManager.set_sort_type(item.sort_type_);
+             ROOT.sManager.apply_iconbox(context);
+ 

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choose quality-of-life options for a stock Gran Turismo PSP ISO.">
+  <title>GT-PSP-QoL</title>
+  <link rel="stylesheet" href="patcher.css">
+  <script defer src="releases.js"></script>
+  <script defer src="patcher.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>GT-PSP-<span>QoL</span></h1>
+    </header>
+    <form id="patch-form">
+      <fieldset id="features">
+        <legend>Choose your options</legend>
+        <label class="feature">
+          <input type="checkbox" name="feature" value="auto-grid">
+          <span><strong>Auto Grid</strong><small>Race eight cars on validated layouts and four elsewhere.</small></span>
+        </label>
+        <label class="feature">
+          <input type="checkbox" name="feature" value="garage-sorting">
+          <span><strong>Garage Sorting</strong><small>List manufacturers alphabetically in the garage and car collection.</small></span>
+        </label>
+        <div class="feature dealer-option">
+          <label class="dealer-toggle">
+            <input type="checkbox" id="rotating-dealers" checked>
+            <span><strong>Rotating Dealers</strong><small>Choose how many manufacturers are available each rotation.</small></span>
+          </label>
+          <select id="dealer-count" name="dealer-count" aria-label="Rotating Dealers count">
+            <option value="6" selected>6 dealers</option>
+            <option value="8">8 dealers</option>
+            <option value="10">10 dealers</option>
+            <option value="12">12 dealers</option>
+          </select>
+        </div>
+      </fieldset>
+      <label class="iso" for="iso">Original game ISO</label>
+      <input type="file" id="iso" accept=".iso" disabled>
+      <p class="privacy">Your ISO is processed on your device.</p>
+      <div class="actions">
+        <button id="apply" type="submit" disabled>Apply patch</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+        <a id="download" hidden>Download patched ISO</a>
+      </div>
+      <p id="status" role="status">Playable patches are pending.</p>
+      <progress id="progress" aria-label="Patching progress" max="100" hidden></progress>
+    </form>
+    <footer>
+      <a href="https://github.com/rlcodi/gt-psp-qol">Project source</a>
+      <a href="https://www.marcrobledo.com/RomPatcher.js/">Powered by Rom Patcher JS</a>
+    </footer>
+  </main>
+</body>
+</html>

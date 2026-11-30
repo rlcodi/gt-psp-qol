@@ -1,0 +1,77 @@
+--- a/src/projects/gt5m/arcade/DealerRoot.ad
++++ b/src/projects/gt5m/arcade/DealerRoot.ad
+@@ -50,7 +50,8 @@
+                 if (game_day > 0)
+                     index = (game_day / span) % node_list.size;
+ 
+-                node = node_list[index];
++                var rotation = node_list;
++                node = rotation[index];
+ 
+                 node_list = node["name"];
+                 if (node_list != nil)
+@@ -65,9 +66,49 @@
+                     for (var i = 0; i < node_list.size; i++)
+                         carsets_data.push(node_list[i].getAttributeMap());
+                 }
++
++                var dealer_limit = /* QOL_DEALER_COUNT */ 6;
++                var scheduled = getItemList("dealers", carsets_data, nil);
++                var displayed = [];
++                foreach (var code in scheduled)
++                    displayed.push(dealerDisplayCode(code));
++
++                for (var offset = 1; offset < rotation.size && scheduled.size < dealer_limit; offset++)
++                {
++                    var upcoming = rotation[(index + offset) % rotation.size]["carset"];
++                    if (upcoming == nil)
++                        continue;
++
++                    var added = [];
++                    for (var i = 0; i < upcoming.size; i++)
++                    {
++                        var entry = upcoming[i].getAttributeMap();
++                        var code = entry["code"];
++                        if (added.indexOf(code) >= 0)
++                        {
++                            carsets_data.push(entry);
++                            continue;
++                        }
++
++                        var display = dealerDisplayCode(code);
++                        if (scheduled.size >= dealer_limit || displayed.indexOf(display) >= 0)
++                            continue;
++
++                        scheduled.push(code);
++                        displayed.push(display);
++                        added.push(code);
++                        carsets_data.push(entry);
++                    }
++                }
+             }
+         }
+         return [carsets_name, carsets_data];
++    }
++
++    method dealerDisplayCode(code)
++    {
++        var display = MakerUtil::hasDisplayPair(code, true);
++        return display == nil ? code : display;
+     }
+ 
+     method getItemList(mode, carsets_data, arg)
+@@ -244,10 +285,10 @@
+             var h = 0; var v = 0;
+             if (view_mode == "dealers")
+             {
+-                h = item_size;
+-                v = 1;
+-                IconBox.h_scacing = 2; 
+-                HScrollbar::pinch.visible = 3 < h;
++                v = item_size > 3 ? 2 : 1;
++                h = (item_size + v - 1) / v;
++                IconBox.h_scacing = 2;
++                HScrollbar::pinch.visible = 3 < h;
+ 
+                 IconBox.setItemTemplate(context, hidden::ItemDir);
+             }
