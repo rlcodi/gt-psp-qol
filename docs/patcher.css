@@ -115,8 +115,10 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; flex: none;
 .file-picker input:disabled { cursor: default; }
 .actions { margin-top: 16px; }
 .actions, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
-button, .actions #download:not([hidden]) { border: 0; border-radius: 7px; padding: 10px 16px; font: inherit; font-weight: 650; color: #0b1323; background: var(--gt-blue); cursor: pointer; }
-.actions #download { display: inline-block; text-decoration: none; }
+button, .actions #download:not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; border: 0; border-radius: 7px; padding: 10px 16px; font: inherit; font-weight: 650; color: #0b1323; background: var(--gt-blue); line-height: 1.25; cursor: pointer; }
+.actions #download { text-decoration: none; }
 .actions #download[hidden] { display: none; }
 button:disabled { color: #c6c9d1; background: #393d47; cursor: default; }
 a { color: #a9c4ff; }

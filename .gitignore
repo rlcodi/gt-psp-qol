@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+/staged/
+/staged-*/
+/work/
+*.iso
+*.vol
+GT.VOL
+gtfiles.temp
+
+/native/auto_grid/*.o
+/native/auto_grid/*.elf
+/native/auto_grid/*.prx
+/native/auto_grid/exports.c

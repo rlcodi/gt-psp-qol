@@ -1,4 +1,4 @@
-# Auto Grid development build
+# Auto Grid build
 
 The standalone PRX adapts the eight-car engine tables and hooks from [Gran Turismo PSP Career 1.1.1](https://github.com/Memetrix/gran-turismo-psp-career/releases/tag/v1.1.1). The C sources are MIT-licensed. The loader and Adhoc changes are under the repository’s GPL-3.0 license.
 
@@ -26,4 +26,4 @@ Use `--keep-title` to retain the retail title when building a release ISO.
 
 The PRX and Adhoc projects compile, the loader passes its exact retail ELF and rollback checks, and the host starting-position test passes. The assembled ISO and its repacked volume were reopened and the changed components verified.
 
-On a real PSP running ARK, Trial Mountain started with four cars with high memory off and eight cars with it on. Città di Aria started with four even with high memory on. The eight-car Trial Mountain replay also worked on the PSP. See [Auto Grid setup on PSP](../../README.md#auto-grid-setup-on-psp) for the ARK-4 high-memory rule. The copied course cap is the rule used by Career 1.1.1. The web patcher includes Auto Grid for every option combination.
+On a real PSP running ARK, Trial Mountain started with four cars with high memory off and eight cars with it on. Città di Aria started with four even with high memory on. The eight-car Trial Mountain replay also worked on the PSP. See [Auto Grid setup on PSP](../../README.md#auto-grid-setup-on-psp) for the ARK-4 high-memory rule. The copied course cap is the rule used by Career 1.1.1. See [release packaging](../../BUILD.md#package-a-release) to register the delta with the web patcher.
